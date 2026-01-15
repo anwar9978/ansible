@@ -1,0 +1,11 @@
+---
+- name: start {{rh}} 
+  service:
+   name: "{{rh}}"
+   state: started 
+
+- name: start {{db}} 
+  service:
+   name: "{{db}" 
+   state: started
+

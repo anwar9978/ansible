@@ -1,0 +1,50 @@
+---
+- name: setup tomcat
+  hosts: all
+  become: true
+  vars:
+    x: 11
+    y: 0
+    z: 15
+    version: "{{x}}.{{y}}.{{z}}"
+    location: "/opt/apache-tomcat-{{version}}"
+
+  tasks:
+    - name: install java
+      yum:
+        name: java
+        state: present
+      when: ansible_os_family == "RedHat"
+
+    - name: install java
+      apt:
+        name: default-jdk
+        state: present
+      when: ansible_os_family == "Debian"
+   
+    - name: download tomcat
+      get_url:
+        url: "https://dlcdn.apache.org/tomcat/tomcat-{{x}}/v{{version}}/bin/apache-tomcat-{{version}}.tar.gz"
+        dest: /opt
+
+    - name: extract
+      unarchive:
+        src: "/opt/apache-tomcat-{{ version }}.tar.gz"
+        dest: /opt
+        remote_src: yes
+
+    - name: give permission to file dir
+      file:
+        path: "{{location}}"
+        mode: 0777
+
+    - name: run .sh file
+      shell: ./startup.sh
+      args:
+        chdir: "{{location}}/bin"
+      notify: tomcat started
+
+  handlers:
+    - name: tomcat started
+      debug:
+        msg: "Tomcat {{ version }} started successfully"

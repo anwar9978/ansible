@@ -1,0 +1,7 @@
+---
+- name: install web app
+  hosts: all
+  become: true
+  roles:
+    - ansrole
+

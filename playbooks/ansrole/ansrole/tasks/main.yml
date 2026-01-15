@@ -1,0 +1,16 @@
+---
+- name: "install {{rh}} on RedHat"
+  yum:
+   name: "{{rh}}"
+   state: present
+  when: ansible_os_family == "RedHat"
+  notify: "start {{rh}}"
+
+- name: "install {{db}} on Debian"
+  apt:
+   name: "{{db}}"
+   state: present
+  when: ansible_os_family == "Debian"
+  notify: "start {{db}}"
+
+

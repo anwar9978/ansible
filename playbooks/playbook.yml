@@ -1,0 +1,71 @@
+---
+- name: ansible tasks playbook
+  hosts: all
+  become: true
+  tasks:
+    - name: creating a user sai
+      user:
+        name: sai
+        state: present
+
+    - name: creating a file4
+      file:
+        path: /home/ansadmin/file4
+        state: touch
+
+    - name: creating dir1
+      file:
+        path: /home/ansadmin/dir1
+        state: directory
+
+    - name: deleting  dir2
+      file:
+        path: /home/ansadmin/dir2
+        state: absent
+
+    - name: copy file3
+      copy:
+        src: /home/ansadmin/file3
+        dest: /home/ansadmin
+        owner: raj
+        mode: 0777
+
+    - name: setup web application httpd
+      yum: 
+         name: httpd
+         state: present
+      notify: start httpd
+      when: ansible_os_family=="RedHat"
+
+    - name: setup web application apache2
+      apt:
+         name: apache2
+         state: present
+      notify: start apache2
+      when: ansible_os_family=="Debian"
+
+
+    - name: add list of users
+      user:
+        name: "{{item}}"
+        state: present
+      loop:
+        - raj
+        - sai
+        - hari
+
+  handlers:
+    - name: start httpd 
+      service:
+        name: httpd
+        state: started
+
+    - name: start apache2
+      service:
+        name: appache2
+        state: started
+
+
+
+
+
